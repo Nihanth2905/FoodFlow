@@ -1,6 +1,8 @@
 import express from 'express';
 import mongoose from 'mongoose';
 import * as items from '../controllers/foodItems.js';
+import { analytics } from '../controllers/analytics.js';
+import { validateCompletion } from '../middleware/validateCompletion.js';
 import { HttpError } from '../middleware/errors.js';
 import { validateFoodItem } from '../middleware/validateFoodItem.js';
 
@@ -18,6 +20,10 @@ router.param('id', (_req, _res, next, id) => {
 router.route('/')
   .get(items.list)
   .post(validateFoodItem, items.create);
+
+router.get('/history', items.history);
+router.get('/analytics', analytics);
+router.patch('/:id/complete', validateCompletion, items.complete);
 
 router.route('/:id')
   .get(items.read)

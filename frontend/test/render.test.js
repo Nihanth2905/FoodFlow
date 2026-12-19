@@ -25,4 +25,29 @@ test('render empty, filtered, populated and confirmation views', async t => {
   const dialog = renderToStaticMarkup(createElement(Dialog, { mode: 'delete', item }));
   assert.match(dialog, /permanently removes/);
   assert.match(dialog, /Cancel/);
+  assert.match(markup, /Mark consumed/);
+  assert.match(markup, /Mark wasted/);
+  for (const mode of ['consumed', 'wasted']) {
+    const confirm = renderToStaticMarkup(createElement(Dialog, { mode, item }));
+    assert.match(confirm, /entire batch/);
+    assert.match(confirm, /cannot be undone/);
+    assert.match(confirm, /Cancel/);
+  }
+  const form = renderToStaticMarkup(createElement(Dialog, { mode: 'edit', item, categories: ['Fruit'] }));
+  assert.match(form, /Vegetables/);
+  assert.match(form, /bottles/);
+  const { default: History } = await vite.ssrLoadModule('/src/components/History.jsx');
+  const { default: Overview } = await vite.ssrLoadModule('/src/components/Overview.jsx');
+  const { default: Analytics } = await vite.ssrLoadModule('/src/components/WasteAnalytics.jsx');
+  const record = { ...item, status: 'wasted', completedAt: '2028-02-28T12:00:00Z' };
+  const history = renderToStaticMarkup(createElement(History, { records: [record] }));
+  assert.match(history, /2 kg/);
+  assert.doesNotMatch(history, /<button/);
+  const stats = { consumed: 1, wasted: 1, completed: 2, wastePercentage: 50 };
+  const overview = renderToStaticMarkup(createElement(Overview, { stats, items: [item], today: '2028-02-29' }));
+  assert.match(overview, /Expires today/);
+  assert.match(overview, /do not guarantee food safety/);
+  const chart = renderToStaticMarkup(createElement(Analytics, { stats: { ...stats, categories: [{ ...stats, category: 'Fruit' }] } }));
+  assert.match(chart, /width:50%/);
+  assert.match(chart, /Fruit/);
 });

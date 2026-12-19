@@ -46,6 +46,8 @@ export default function Inventory({ categories, filters, filter, rows, total, re
         <td data-label="Expiry date"><time dateTime={item.expiryDate.slice(0, 10)}>{displayDate(item.expiryDate)}</time></td>
         <td data-label="Status"><span className={'badge ' + item.state}>{labels[item.state]}</span></td>
         <td className="actions">
+          <button className="consume" aria-label={'Mark consumed: ' + item.name} title="Mark consumed" onClick={() => open('consumed', item)}><Icon name="good" /><span>Consumed</span></button>
+          <button className="waste" aria-label={'Mark wasted: ' + item.name} title="Mark wasted" onClick={() => open('wasted', item)}><Icon name="expired" /><span>Wasted</span></button>
           <button aria-label={'Edit ' + item.name} title="Edit" onClick={() => open('edit', item)}><Icon name="edit" /></button>
           <button aria-label={'Delete ' + item.name} title="Delete" onClick={() => open('delete', item)}><Icon name="delete" /></button>
         </td>

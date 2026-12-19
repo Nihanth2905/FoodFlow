@@ -1,5 +1,19 @@
 export const labels = { all: 'Total items', good: 'Not expired', soon: 'Expiring soon', expired: 'Expired' };
 
+export const categoryOptions = ['Fruits', 'Vegetables', 'Dairy', 'Bakery', 'Grains', 'Beverages', 'Snacks', 'Other'];
+export const unitOptions = ['kg', 'grams', 'litres', 'ml', 'pieces', 'packs', 'bottles'];
+
+export function recommendations(items, today) {
+  const active = items.filter(item => !item.status || item.status === 'active');
+  return inventory(active, today, { status: 'soon' }).rows;
+}
+
+export function filterHistory(items, query, status) {
+  const term = query.trim().toLowerCase();
+  return items.filter(item => (!status || item.status === status) &&
+    [item.name, item.category].some(field => field.toLowerCase().includes(term)));
+}
+
 export function localDay(now = new Date()) {
   return [now.getFullYear(), now.getMonth() + 1, now.getDate()]
     .map(n => String(n).padStart(2, '0')).join('-');

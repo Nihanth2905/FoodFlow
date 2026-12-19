@@ -47,4 +47,17 @@ test('frontend service through Vite, Express and isolated local MongoDB', async 
   await api.remove(created._id);
   assert.deepEqual(await api.list(), []);
   await assert.rejects(api.remove(created._id), /no longer available/);
+  assert.equal((await api.analytics()).wastePercentage, 0);
+  const first = await api.create({ ...fields, category: 'Pantry', unit: 'sacks' });
+  const second = await api.create(fields);
+  const done = await api.complete(first._id, 'consumed');
+  assert.equal(done.status, 'consumed');
+  assert.equal(done.unit, 'sacks');
+  await api.complete(second._id, 'wasted');
+  assert.deepEqual(await api.list(), []);
+  assert.equal((await api.history()).length, 2);
+  assert.equal((await api.analytics()).wastePercentage, 50);
+  await assert.rejects(api.complete(first._id, 'wasted'), /already complete/);
+  await assert.rejects(api.remove(first._id), /already complete/);
+  await assert.rejects(api.edit(first._id, fields), /already complete/);
 });
